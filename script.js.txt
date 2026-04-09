@@ -1,0 +1,164 @@
+(function startupCheck() {
+    if (!navigator.onLine) {
+        alert("⚠️ Connection Alert: You are offline. Please connect to earn rewards.");
+    }
+    window.addEventListener('offline', () => alert("Connection Lost!"));
+
+    window.addEventListener('load', () => {
+        let tester = window.open("", "AdCheck", "width=1,height=1,left=-1000,top=-1000");
+        setTimeout(() => {
+            if (!tester || tester.closed || typeof tester.closed == 'undefined' || tester.innerHeight === 0) {
+                alert("🚫 Please disable AdBlockers and enable Popups to earn ₱.");
+            } else {
+                tester.close();
+            }
+        }, 700);
+    });
+})();
+
+const AD_LINKS = ["https://omg10.com/4/10655531"];
+const INVITE_LINK = "https://apkfab.com/jam-scare-pro-rewards/jam.scareprorewards/apk?h=7b4121d7f070837119a6db74b73b96c3e06a97de15539461bdecb0da659b32fd";
+const JOTFORM = "https://form.jotform.com/260201866113447";
+
+let db = JSON.parse(localStorage.getItem('jamData')) || {
+    bal: 0,
+    ad1: 0, ad2: 0, ad3: 0,
+    lastReset: '',
+    lastDaily: '',
+    codeRedeemed: false,
+    myCode: 'JAM-' + Math.random().toString(36).substr(2, 5).toUpperCase(),
+    history: []
+};
+
+function save() { 
+    localStorage.setItem('jamData', JSON.stringify(db)); 
+    updateUI();
+}
+
+function updateUI() {
+    document.getElementById('bal').innerText = `₱${db.bal.toFixed(3)}`;
+    document.getElementById('ad1c').innerText = db.ad1;
+    document.getElementById('ad2c').innerText = db.ad2;
+    document.getElementById('ad3c').innerText = db.ad3;
+    document.getElementById('totalAds').innerText = `${db.ad1 + db.ad2 + db.ad3}/3K`;
+    document.getElementById('myCode').innerText = db.myCode;
+    
+    // Engine Lock Logic
+    updateEngineStatus(2, db.ad1, 'ad-text2', 'Finish Engine 1');
+    updateEngineStatus(3, db.ad2, 'ad-text3', 'Finish Engine 2');
+
+    // History rendering
+    document.getElementById('hist').innerHTML = db.history.map(h => `
+        <div class="history-item">
+            <span style="color: #cbd5e1">${h.msg}</span>
+            <span style="font-weight: 700; color:${h.amt > 0 ? '#10b981' : '#f59e0b'}">${h.amt > 0 ? '+' : ''}${h.amt.toFixed(3)}</span>
+        </div>
+    `).reverse().join('');
+}
+
+function updateEngineStatus(id, prevVal, textId, lockMsg) {
+    const btn = document.getElementById('btn-ad' + id);
+    const text = document.getElementById(textId);
+    if(prevVal < 1000) {
+        btn.disabled = true;
+        text.innerText = `Locked (${lockMsg})`;
+    } else {
+        btn.disabled = false;
+        text.innerText = `Ad Engine ${id}`;
+    }
+}
+
+function checkReset() {
+    const today = new Date().toLocaleDateString();
+    if (db.lastReset !== today) {
+        db.ad1 = 0; db.ad2 = 0; db.ad3 = 0;
+        db.lastReset = today;
+        save();
+    }
+}
+
+function tab(name, event) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById(name).classList.add('active');
+    if (event) event.currentTarget.classList.add('active');
+}
+
+function watchAd(id) {
+    if (!navigator.onLine) return alert("No internet connection!");
+    
+    if (id === 2 && db.ad1 < 1000) return alert("Finish Engine 1 first!");
+    if (id === 3 && db.ad2 < 1000) return alert("Finish Engine 2 first!");
+    if (db['ad' + id] >= 1000) return alert("Daily limit reached for this engine!");
+    
+    let adWin = window.open(AD_LINKS[Math.floor(Math.random() * AD_LINKS.length)], '_blank');
+    
+    if (!adWin || adWin.closed) {
+        return alert("Please disable AdBlocker or allow Pop-ups!");
+    }
+
+    db['ad' + id]++;
+    db.bal += 0.001; 
+    log("Watched Ad " + id, 0.001);
+}
+
+function claimDaily() {
+    const today = new Date().toLocaleDateString();
+    if (db.lastDaily === today) return alert("Already claimed today!");
+    db.bal += 0.05; 
+    db.lastDaily = today;
+    log("Daily Claim", 0.05);
+}
+
+function copyRef() {
+    const link = INVITE_LINK + "?ref=" + db.myCode;
+    navigator.clipboard.writeText(link);
+    alert("Link Copied! Share it to earn ₱0.25 bonus.");
+    
+    // Simulated invite detection logic
+    setTimeout(() => {
+        db.bal += 0.25;
+        log("Invite Reward", 0.25);
+    }, 600000);
+}
+
+function redeemCode() {
+    if (db.codeRedeemed) return alert("You already redeemed a code!");
+    
+    const input = document.getElementById('inputCode').value.trim().toUpperCase();
+    
+    // Real-ish detection logic:
+    // 1. Cannot be your own code
+    // 2. Must follow JAM-XXXXX format (5 chars after dash)
+    const jamRegex = /^JAM-[A-Z0-9]{5}$/;
+    
+    if (input === db.myCode) {
+        return alert("You cannot use your own referral code!");
+    }
+    
+    if (jamRegex.test(input)) {
+        db.bal += 0.10;
+        db.codeRedeemed = true;
+        log("Redeemed: " + input, 0.10);
+        document.getElementById('inputCode').value = "";
+    } else {
+        alert("Invalid code format! Use JAM-XXXXX");
+    }
+}
+
+function doWithdraw() {
+    if (db.bal < 50) return alert("Minimum ₱50 required");
+    window.location.href = JOTFORM;
+    log("Withdrawal", -50);
+    db.bal -= 50;
+    save();
+}
+
+function log(msg, amt) {
+    db.history.push({ msg, amt, time: Date.now() });
+    save();
+}
+
+// Init
+checkReset();
+updateUI();

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jam Scares | Pro Rewards</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="dashboard">
+    <div class="status-badge-container">
+        <span class="status-badge">PLATINUM USER</span>
+    </div>
+
+    <div class="stat-grid">
+        <div class="stat-card">
+            <small>Available</small>
+            <h2 id="bal">₱0.000</h2>
+        </div>
+        <div class="stat-card">
+            <small>Daily Progress</small>
+            <h2 id="totalAds">0/3K</h2>
+        </div>
+    </div>
+
+    <div class="nav">
+        <div class="nav-item active" onclick="tab('ads', event)">⚡ Earn</div>
+        <div class="nav-item" onclick="tab('invite', event)">👥 Invite</div>
+        <div class="nav-item" onclick="tab('withdraw', event)">💳 Wallet</div>
+    </div>
+
+    <div id="ads" class="section active">
+        <button class="btn btn-claim" id="dailyBtn" onclick="claimDaily()">
+            <span>🎁 Claim Daily Reward</span>
+        </button>
+        
+        <button class="btn btn-ad" id="btn-ad1" onclick="watchAd(1)">
+            <div class="ad-meta">
+                <div class="ad-logo">🔵</div>
+                <div class="ad-info">
+                    <div class="ad-title" id="ad-text1">Ad Engine 1</div>
+                    <div class="ad-subtitle">High Yield</div>
+                </div>
+            </div>
+            <span id="ad1c" class="ad-count">0</span>
+        </button>
+
+        <button class="btn btn-ad" id="btn-ad2" onclick="watchAd(2)">
+            <div class="ad-meta">
+                <div class="ad-logo">🟣</div>
+                <div class="ad-info">
+                    <div class="ad-title" id="ad-text2">Ad Engine 2</div>
+                    <div class="ad-subtitle">Premium Ads</div>
+                </div>
+            </div>
+            <span id="ad2c" class="ad-count">0</span>
+        </button>
+
+        <button class="btn btn-ad" id="btn-ad3" onclick="watchAd(3)">
+            <div class="ad-meta">
+                <div class="ad-logo">🟢</div>
+                <div class="ad-info">
+                    <div class="ad-title" id="ad-text3">Ad Engine 3</div>
+                    <div class="ad-subtitle">Global Partners</div>
+                </div>
+            </div>
+            <span id="ad3c" class="ad-count">0</span>
+        </button>
+    </div>
+
+    <div id="invite" class="section">
+        <div class="stat-card promo-card">
+            <small>Unique Referral Code</small>
+            <h3 id="myCode">---</h3>
+            <button class="btn btn-copy" onclick="copyRef()">🔗 Copy Referral Link</button>
+        </div>
+        
+        <div class="redeem-container">
+            <p>Input friend's code for bonus:</p>
+            <input type="text" id="inputCode" placeholder="JAM-XXXXX">
+            <button class="btn btn-apply" onclick="redeemCode()">Apply Code</button>
+        </div>
+    </div>
+
+    <div id="withdraw" class="section">
+        <button class="btn btn-withdraw" onclick="doWithdraw()">
+            🚀 Withdraw Earnings
+        </button>
+        <div class="support-labels">
+            <span>Supported: GCash, Maya, PayPal</span>
+        </div>
+        
+        <h4 class="history-title">🕒 Recent Activity</h4>
+        <div class="history-box" id="hist"></div>
+    </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
